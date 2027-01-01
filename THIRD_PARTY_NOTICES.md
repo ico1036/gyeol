@@ -220,3 +220,9 @@ This product contains a derivation of various files from SwiftNIO.
   * HOMEPAGE:
     * https://github.com/apple/swift-nio
 ```
+
+## 결 0.5의 선택 모델과 평가 자료
+
+- [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B/blob/main/LICENSE) · Apache 2.0 · [사용한 MLX 변환본](https://huggingface.co/mlx-community/Qwen3.5-4B-4bit/tree/0e7ffd5c629ef7719d4cbc04069232580bfa9d9c)
+- [Nanbeige4.3-3B](https://huggingface.co/Nanbeige/Nanbeige4.3-3B) · [사용한 MLX 변환본](https://huggingface.co/mlx-community/Nanbeige4.3-3B-OptiQ-4bit/tree/c87780909fd6a2b9074c35a7bbc2ff6dd74c8d13)
+- [KMMLU](https://huggingface.co/datasets/HAERAE-HUB/KMMLU)와 [MultiPL-E](https://huggingface.co/datasets/nuprl/MultiPL-E)는 별도 다운로드합니다. 공개 문제 본문과 정답 코드, 모델 가중치는 이 소스 저장소에 포함하지 않습니다. 어댑터 학습과 선택을 위한 한국어 예시와 가상 창 데이터는 이 프로젝트에서 작성했습니다.

@@ -191,6 +191,10 @@ enum Computer {
       guard let item = items[id], item.pid == pid else {
         throw Failure("computer_inspect로 현재 앱을 다시 확인하세요.")
       }
+      var actions: CFArray?
+      guard AXUIElementCopyActionNames(item.element, &actions) == .success,
+        let names = actions as? [String], names.contains(kAXPressAction as String)
+      else { throw Failure("클릭 가능한 요소가 아닙니다. 버튼을 다시 확인하세요.") }
       try confirm("요소 누르기\n\(item.label)")
       guard AXUIElementPerformAction(item.element, kAXPressAction as CFString) == .success else {
         throw Failure("해당 요소를 누를 수 없습니다.")

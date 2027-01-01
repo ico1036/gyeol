@@ -1,0 +1,20 @@
+{"domain":"mac","prompt":"사파리 주소창에 있는 문구를 읽어 줘"}
+{"domain":"mac","prompt":"시스템 설정에서 블루투스 스위치가 켜졌는지 봐줘"}
+{"domain":"mac","prompt":"현재 보고 있는 앱을 아래로 스크롤해 줘"}
+{"domain":"mac","prompt":"계산기를 열고 3 곱하기 5를 입력해"}
+{"domain":"mac","prompt":"지금 열려 있는 브라우저 탭의 제목을 보여 줘"}
+{"domain":"mac","prompt":"미리보기에서 확대 아이콘을 클릭해 줘"}
+{"domain":"mac","prompt":"지금 화면에서 체크박스를 선택해 줘"}
+{"domain":"mac","prompt":"Finder를 열어 최근 사용 항목이 보이는지 살펴봐"}
+{"domain":"mac","prompt":"캘린더 앱에서 이번 주 일정을 보여 줘"}
+{"domain":"mac","prompt":"창 오른쪽 맨 위에 무슨 내용이 떠 있어?"}
+{"domain":"code","prompt":"프로젝트 코드에 새 단위 테스트를 작성해 줘"}
+{"domain":"code","prompt":"로그인 화면의 버튼 디자인을 CSS로 구현해 줘"}
+{"domain":"code","prompt":"검색 창에서 입력이 안 되는 버그를 수정해 줘"}
+{"domain":"code","prompt":"텍스트를 파싱하는 함수를 만들어 줘"}
+{"domain":"code","prompt":"타입스크립트 빌드 오류를 고쳐 줘"}
+{"domain":"code","prompt":"이 저장소의 코드를 리뷰해서 문제점을 설명해 줘"}
+{"domain":"code","prompt":"날짜 정렬 로직을 바꾸고 회귀 검사를 돌려 줘"}
+{"domain":"code","prompt":"메서드를 리팩토링하고 변경한 부분을 보여 줘"}
+{"domain":"code","prompt":"읽어 온 파일의 데이터 타입을 확인하고 클래스에 주석 달아 줘"}
+{"domain":"code","prompt":"버튼 클릭 이벤트를 처리하도록 컴포넌트를 수정해 줘"}

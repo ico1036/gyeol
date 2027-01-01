@@ -115,7 +115,8 @@ final class Session {
       }
       pending += children.reversed()
     }
-    return rows.isEmpty && query != nil ? "일치 없음" : rows.joined(separator: "\n")
+    if rows.isEmpty { return query == nil ? "조회 가능한 파일이 0개입니다. 목록 조회가 완료되었습니다." : "일치 없음" }
+    return rows.joined(separator: "\n")
   }
 
   private func preview(_ path: String, _ before: String, _ after: String) {

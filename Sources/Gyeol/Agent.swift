@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 private let help = """
-  결 0.4  ·  프로젝트 폴더에서 gyeol [옵션] [한국어 요청]
+  결 0.5  ·  프로젝트 폴더에서 gyeol [옵션] [한국어 요청]
     --models                 설치된 모델 목록
     --model 이름|폴더         기본 Qwen3.5-9B-4bit, apple은 대화 전용
     --test 'node test.cjs'   자동 실행할 검사 명령 하나
@@ -11,6 +11,7 @@ private let help = """
     --no-shell               모델의 임의 셸 명령 차단
     --inspect                Mac 창의 요소만 조회
     --rule '규칙'             모델에 추가 지시 전달
+    --window 토큰수           Qwen3.5 전체 어텐션의 회전 캐시 한도 (1024 이상)
     --adapter 경로            MLX LoRA 폴더 적용
     --plan                   읽기 전용 분석
     --team                   조사 → 구현 → 독립 리뷰
@@ -26,6 +27,7 @@ struct Options {
   var yes = false, plan = false, team = false, computer = false
   var locked = false, shell = true, inspect = false
   var rule = ""
+  var window: Int?
   var adapter: String?
   var permissions: String {
     if plan { return locked ? "모델 도구 읽기 전용 고정" : "모델 도구 읽기 전용" }
@@ -36,6 +38,7 @@ struct Options {
     return "파일 편집 " + edit + " · 임의 셸 " + command + " · Mac " + mac + " · 검사 " + check
   }
   mutating func validate() throws {
+    if isatty(STDIN_FILENO) == 0 || isatty(STDOUT_FILENO) == 0 { shell = false }
     if inspect && computer { throw Failure("--inspect와 --computer는 함께 쓸 수 없습니다.") }
     if locked {
       guard !yes && !computer && !inspect && test.isEmpty && !team else {
@@ -60,6 +63,11 @@ struct Options {
       case "--no-shell": shell = false
       case "--inspect": inspect = true
       case "--rule": rule += "\n" + (try value())
+      case "--window":
+        guard let n = Int(try value()), (1024...262144).contains(n) else {
+          throw Failure("캐시 크기는 1024~262144 토큰으로 지정하세요.")
+        }
+        window = n
       case "--adapter": adapter = try value()
       case "--yes": yes = true
       case "--plan": plan = true
@@ -115,6 +123,8 @@ final class Workspace {
   var store: ConversationStore?
   var history: [(String, String)] = []
   var engine: Engine?
+  var selectedExpert: String?
+  var experts: Experts?
   var threadName: String { options.thread ?? "임시" }
   let git = FileManager.default.fileExists(atPath: ".git")
   init(root: URL, options: Options) throws {
@@ -200,9 +210,24 @@ final class Workspace {
   func perform(_ q: String) async throws -> Int32 {
     let start = Date()
     session.resetTurn()
+    var model = options.model
+    var adapter = options.adapter
+    if model == Experts.name {
+      guard adapter == nil, Experts.ready(root) else {
+        throw Failure("gyeol-4b에는 원본 4B와 두 학습 어댑터가 필요합니다. --adapter를 함께 쓸 수 없습니다.")
+      }
+      let router = try experts ?? Experts(root: root)
+      experts = router
+      let expert = router.select(q, macAllowed: !options.plan && (options.inspect || options.computer))
+      if selectedExpert != expert { engine = nil }
+      selectedExpert = expert
+      adapter = Experts.path(root, expert).path
+      model = Experts.base
+      print("전문가 ›", expert)
+    }
     if engine == nil {
-      print("모델 준비 ›", options.model)
-      engine = try await Engine.load(options.model, root: root, adapter: options.adapter)
+      print("모델 준비 ›", model)
+      engine = try await Engine.load(model, root: root, adapter: adapter, window: options.window)
     }
     guard let engine else { throw Failure("모델을 불러오지 못했습니다.") }
     let earlier = history.suffix(4).map { "질문 " + $0.0 + "\n답변 " + $0.1 }.joined(separator: "\n")
@@ -313,9 +338,10 @@ final class Workspace {
       var opt = try Options(args)
       try opt.validate()
       let work = try Workspace(root: root, options: opt)
-      print("결 0.4  ·  Swift  ·  외부 연결 차단  · ", opt.model)
+      print("결 0.5  ·  Swift  ·  외부 연결 차단  · ", opt.model)
       print("작업 폴더 ›", FileManager.default.currentDirectoryPath)
       print(opt.permissions)
+      if let window = opt.window { print("어텐션 캐시 상한 ›", window) }
       if let adapter = opt.adapter { print("어댑터 ›", adapter) }
       if opt.computer { print("Mac 조작은 매번 확인합니다. 다른 앱은 자체 네트워크와 파일 권한을 사용합니다.") }
       if !opt.test.isEmpty { print("검사 ›", opt.test.joined(separator: " ")) }

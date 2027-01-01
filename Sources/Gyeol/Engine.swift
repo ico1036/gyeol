@@ -10,7 +10,7 @@ struct Failure: LocalizedError {
   var errorDescription: String? { message }
 }
 
-private struct Loader: TokenizerLoader {
+struct Loader: TokenizerLoader {
   func load(from directory: URL) async throws -> any MLXLMCommon.Tokenizer {
     Bridge(base: try await AutoTokenizer.from(modelFolder: directory))
   }
@@ -39,7 +39,7 @@ private struct Bridge: MLXLMCommon.Tokenizer {
 }
 
 enum Engine {
-  case mlx(ModelContainer)
+  case mlx(ModelContainer, Int?)
   case tiny(Tiny)
   case apple
   static func models(_ root: URL) -> [String] {
@@ -52,10 +52,14 @@ enum Engine {
         && (try? fm.contentsOfDirectory(atPath: dir.path).contains { $0.hasSuffix(".safetensors") })
           == true
     }.map(\.lastPathComponent).sorted()
+    if Experts.ready(root) { result.append(Experts.name) }
     if #available(macOS 26, *), SystemLanguageModel.default.isAvailable { result.append("apple") }
     return result
   }
-  static func load(_ name: String, root: URL, adapter: String?) async throws -> Engine {
+  static func load(_ name: String, root: URL, adapter: String?, window: Int?) async throws -> Engine {
+    if window != nil && ![Experts.base, "Qwen3.5-9B-4bit"].contains(name) {
+      throw Failure("--window는 Qwen3.5 4B와 9B에만 적용합니다.")
+    }
     if name == "apple" {
       guard adapter == nil else { throw Failure("Apple 모델은 MLX 어댑터를 지원하지 않습니다.") }
       guard #available(macOS 26, *), SystemLanguageModel.default.isAvailable else {
@@ -84,7 +88,7 @@ enum Engine {
       }
       print("어댑터 적용 완료")
     }
-    return .mlx(container)
+    return .mlx(container, window)
   }
 
   func answer(_ prompt: String, instruction: String, tools: Toolbox) async throws -> String {
@@ -101,10 +105,11 @@ enum Engine {
         return response.content
       }
       throw Failure("Apple 모델은 macOS 26 이상에서 지원합니다.")
-    case .mlx(let model):
+    case .mlx(let model, let window):
       var config = GenerateParameters()
       config.maxTokens = tools.readOnly ? 900 : 3072
       config.temperature = 0
+      config.maxKVSize = window
       let chat = MLXLMCommon.ChatSession(
         model, instructions: instruction, generateParameters: config,
         additionalContext: ["enable_thinking": false], tools: tools.specs,

@@ -5,13 +5,13 @@ import MLXLLM
 import MLXLMCommon
 import Tokenizers
 
-private struct Loader: TokenizerLoader {
+struct Loader: TokenizerLoader {
   func load(from directory: URL) async throws -> any MLXLMCommon.Tokenizer {
     Bridge(base: try await AutoTokenizer.from(modelFolder: directory))
   }
 }
 
-private struct Bridge: MLXLMCommon.Tokenizer {
+struct Bridge: MLXLMCommon.Tokenizer {
   let base: any Tokenizers.Tokenizer
   var bosToken: String? { base.bosToken }
   var eosToken: String? { base.eosToken }
@@ -36,6 +36,10 @@ private struct Bridge: MLXLMCommon.Tokenizer {
 @main
 struct TrainingSmoke {
   static func main() async throws {
+    if CommandLine.arguments.count > 1 {
+      try await Specialists.run(checkOnly: CommandLine.arguments[1] == "--check-data")
+      return
+    }
     let folder = URL(fileURLWithPath: "models/Qwen3.5-9B-4bit", isDirectory: true)
     let output = URL(fileURLWithPath: "Experiments/LoRA/.build", isDirectory: true)
     let context = try await LLMModelFactory.shared.load(from: folder, using: Loader())

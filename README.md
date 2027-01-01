@@ -1,4 +1,4 @@
-# Gyeol · 결 0.4
+# Gyeol · 결 0.5
 
 Apple Silicon Mac에서 한국어로 파일을 찾고 수정하고 테스트하는 오프라인 코딩 도구입니다. Swift와 MLX가 한 프로세스에서 모델을 실행합니다. 런타임에 Python, API 키, 별도 서버가 필요 없습니다.
 
@@ -89,3 +89,21 @@ gyeol --inspect --no-shell
 - `--adapter /절대/경로`로 원본 모델에 맞게 훈련한 신뢰할 수 있는 MLX LoRA 폴더를 지정합니다. 폴더 안에 adapter_config.json과 adapters.safetensors가 필요합니다. 옵션을 빼고 다시 시작하면 원본 모델을 사용합니다.
 
 [코딩 평가](Experiments/README.md) · [Qwen 미세조정](Experiments/LoRA/README.md) · [모루 구조 비교](Experiments/Sparse/README.md)
+
+## 한국어 전문가 모델과 긴 문맥
+
+`gyeol --model gyeol-4b`는 [Qwen3.5 4B 4비트](https://huggingface.co/mlx-community/Qwen3.5-4B-4bit/tree/0e7ffd5c629ef7719d4cbc04069232580bfa9d9c)와 한국어 어댑터 두 개를 사용합니다. 모델은 models/Qwen3.5-4B-4bit에 두고, 저장소에서 `bash Experiments/LoRA/run.sh --specialists`를 실행해 어댑터를 학습하세요. 설치 후 작업 프로젝트에서 실행합니다.
+
+```sh
+gyeol --model gyeol-4b --thread 구현
+gyeol --model gyeol-4b --inspect
+gyeol --model gyeol-4b --computer --no-shell
+gyeol --model Qwen3.5-9B-4bit --window 4096
+```
+
+- 사용자가 입력한 요청에서 글자 쌍과 단어 첫 부분을 추출하고, 예시에서 코딩과 Mac 작업에 각각 얼마나 자주 나왔는지 비교합니다. 요청마다 한 어댑터를 고르며, 전문가가 달라지면 모델을 다시 불러옵니다. Mac 조회·조작을 허용하지 않았거나 계획 모드인 경우 코딩 어댑터를 씁니다. 전문가 선택에 실패해도 도구 권한은 바뀌지 않습니다.
+- 이 방식은 작업 단위로 전문가를 선택합니다. Qwen의 기본 신경망은 그대로 계산합니다. 토큰마다 일부 블록만 계산하는 MoE 실험은 [모루](Experiments/Sparse/README.md)에 있습니다.
+- `--window N`은 지정된 Qwen3.5 4B와 9B의 전체 어텐션 8개 층에 회전식 캐시를 적용합니다. 나머지 선형 어텐션 24개 층의 상태는 유지합니다. 오래된 세부 내용을 놓칠 수 있어 기본값으로 적용하지 않습니다. 1024~262144 범위에서 지정합니다.
+- 대화형 터미널 밖에서는 직접 승인할 수 없는 임의 셸 도구를 모델에 제공하지 않습니다. 직접 지정한 검사 명령은 여전히 실행됩니다.
+
+[모델별 실측과 재현 방법](Experiments/Compare/README.md)

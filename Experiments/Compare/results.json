@@ -1,0 +1,190 @@
+{
+  "Nanbeige4.3-3B-OptiQ-4bit": {
+    "functions": [
+      {
+        "task": "HumanEval_0_has_close_elements",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_10_make_palindrome",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_20_find_closest_elements",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_30_get_positive",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_42_incr_list",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_53_add",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_63_fibfib",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_73_smallest_change",
+        "result": "runtime-error"
+      },
+      {
+        "task": "HumanEval_83_starts_one_ends",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_93_encode",
+        "result": "runtime-error"
+      }
+    ],
+    "passed": 8,
+    "quizPassed": 17,
+    "simPassed": 1
+  },
+  "gyeol-4b": {
+    "functions": [
+      {
+        "task": "HumanEval_0_has_close_elements",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_10_make_palindrome",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_20_find_closest_elements",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_30_get_positive",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_42_incr_list",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_53_add",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_63_fibfib",
+        "result": "fail"
+      },
+      {
+        "task": "HumanEval_73_smallest_change",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_83_starts_one_ends",
+        "result": "fail"
+      },
+      {
+        "task": "HumanEval_93_encode",
+        "result": "fail"
+      }
+    ],
+    "passed": 7,
+    "quizPassed": 26,
+    "simPassed": 4
+  },
+  "Qwen3.5-9B-4bit": {
+    "functions": [
+      {
+        "task": "HumanEval_0_has_close_elements",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_10_make_palindrome",
+        "result": "fail"
+      },
+      {
+        "task": "HumanEval_20_find_closest_elements",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_30_get_positive",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_42_incr_list",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_53_add",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_63_fibfib",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_73_smallest_change",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_83_starts_one_ends",
+        "result": "fail"
+      },
+      {
+        "task": "HumanEval_93_encode",
+        "result": "fail"
+      }
+    ],
+    "passed": 7,
+    "quizPassed": 30,
+    "simPassed": 3
+  },
+  "Qwen3.5-4B-4bit": {
+    "functions": [
+      {
+        "task": "HumanEval_0_has_close_elements",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_10_make_palindrome",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_20_find_closest_elements",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_30_get_positive",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_42_incr_list",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_53_add",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_63_fibfib",
+        "result": "fail"
+      },
+      {
+        "task": "HumanEval_73_smallest_change",
+        "result": "pass"
+      },
+      {
+        "task": "HumanEval_83_starts_one_ends",
+        "result": "fail"
+      },
+      {
+        "task": "HumanEval_93_encode",
+        "result": "fail"
+      }
+    ],
+    "passed": 7,
+    "quizPassed": 26,
+    "simPassed": 4
+  }
+}
