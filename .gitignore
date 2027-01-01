@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.agentenv/
+models/
+rattle/
+*.log
+.state/
+
+.build/
+.derived/
+.swiftpm/
+bin/
+
+.moru-code/
+*.safetensors
+*.sqlite3*
+.DS_Store

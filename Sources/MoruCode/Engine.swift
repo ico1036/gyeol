@@ -1,0 +1,124 @@
+import Foundation
+import FoundationModels
+import MLXLLM
+import MLXLMCommon
+import Tokenizers
+
+struct Failure: LocalizedError {
+  let message: String
+  init(_ message: String) { self.message = message }
+  var errorDescription: String? { message }
+}
+
+private struct Loader: TokenizerLoader {
+  func load(from directory: URL) async throws -> any MLXLMCommon.Tokenizer {
+    Bridge(base: try await AutoTokenizer.from(modelFolder: directory))
+  }
+}
+
+private struct Bridge: MLXLMCommon.Tokenizer {
+  let base: any Tokenizers.Tokenizer
+  var bosToken: String? { base.bosToken }
+  var eosToken: String? { base.eosToken }
+  var unknownToken: String? { base.unknownToken }
+  func encode(text: String, addSpecialTokens: Bool) -> [Int] {
+    base.encode(text: text, addSpecialTokens: addSpecialTokens)
+  }
+  func decode(tokenIds: [Int], skipSpecialTokens: Bool) -> String {
+    base.decode(tokens: tokenIds, skipSpecialTokens: skipSpecialTokens)
+  }
+  func convertTokenToId(_ token: String) -> Int? { base.convertTokenToId(token) }
+  func convertIdToToken(_ id: Int) -> String? { base.convertIdToToken(id) }
+  func applyChatTemplate(
+    messages: [[String: any Sendable]], tools: [[String: any Sendable]]?,
+    additionalContext: [String: any Sendable]?
+  ) throws -> [Int] {
+    try base.applyChatTemplate(
+      messages: messages, tools: tools, additionalContext: additionalContext)
+  }
+}
+
+enum Engine {
+  case mlx(ModelContainer)
+  case tiny(Tiny)
+  case apple
+  static func tinyFolder(_ root: URL) -> URL {
+    let sub = root.appendingPathComponent("models/moru")
+    return FileManager.default.fileExists(
+      atPath: sub.appendingPathComponent("moru.safetensors").path) ? sub : root
+  }
+  static func models(_ root: URL) -> [String] {
+    let fm = FileManager.default
+    let dirs =
+      (try? fm.contentsOfDirectory(
+        at: root.appendingPathComponent("models"), includingPropertiesForKeys: nil)) ?? []
+    var result = dirs.filter { dir in
+      fm.fileExists(atPath: dir.appendingPathComponent("config.json").path)
+        && (try? fm.contentsOfDirectory(atPath: dir.path).contains { $0.hasSuffix(".safetensors") })
+          == true
+    }.map(\.lastPathComponent).sorted()
+    if #available(macOS 26, *), SystemLanguageModel.default.isAvailable { result.append("apple") }
+    if fm.fileExists(atPath: tinyFolder(root).appendingPathComponent("moru.safetensors").path)
+      && !result.contains("moru")
+    {
+      result.append("moru")
+    }
+    return result
+  }
+  static func load(_ name: String, root: URL) async throws -> Engine {
+    if name == "moru" { return .tiny(try Tiny(directory: tinyFolder(root))) }
+    if name == "apple" {
+      guard #available(macOS 26, *), SystemLanguageModel.default.isAvailable else {
+        throw Failure("Apple 내장 모델을 사용할 수 없습니다.")
+      }
+      return .apple
+    }
+    let dir =
+      name.contains("/")
+      ? URL(fileURLWithPath: name)
+      : root.appendingPathComponent("models").appendingPathComponent(name)
+    guard FileManager.default.fileExists(atPath: dir.appendingPathComponent("config.json").path)
+    else { throw Failure("로컬 모델을 찾지 못했습니다. --models로 확인하세요.") }
+    return .mlx(try await LLMModelFactory.shared.loadContainer(from: dir, using: Loader()))
+  }
+
+  func answer(_ prompt: String, instruction: String, tools: Toolbox) async throws -> String {
+    switch self {
+    case .tiny(let tiny):
+      let text = try tiny.answer(prompt)
+      print(text)
+      return text
+    case .apple:
+      if #available(macOS 26, *) {
+        let chat = LanguageModelSession(instructions: instruction)
+        let response = try await chat.respond(to: prompt)
+        print(response.content)
+        return response.content
+      }
+      throw Failure("Apple 모델은 macOS 26 이상에서 지원합니다.")
+    case .mlx(let model):
+      var config = GenerateParameters()
+      config.maxTokens = tools.readOnly ? 900 : 3072
+      config.temperature = 0
+      let chat = MLXLMCommon.ChatSession(
+        model, instructions: instruction, generateParameters: config,
+        additionalContext: ["enable_thinking": false], tools: tools.specs,
+        toolDispatch: { call in
+          let args = call.function.arguments.mapValues { value -> String in
+            if case .string(let s) = value { return s }
+            return String(decoding: (try? JSONEncoder().encode(value)) ?? Data(), as: UTF8.self)
+          }
+          return try tools.call(call.function.name, args)
+        })
+      var answer = ""
+      for try await part in chat.streamResponse(to: prompt) {
+        answer += part
+        print(part, terminator: "")
+        fflush(stdout)
+      }
+      print()
+      if answer.isEmpty { throw Failure("모델이 답변을 생성하지 못했습니다.") }
+      return answer
+    }
+  }
+}
