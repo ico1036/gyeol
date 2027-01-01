@@ -2,9 +2,9 @@
 import PackageDescription
 
 let package = Package(
-  name: "MoruCode",
+  name: "Gyeol",
   platforms: [.macOS(.v15)],
-  products: [.executable(name: "moru-code", targets: ["MoruCode"])],
+  products: [.executable(name: "gyeol", targets: ["Gyeol"])],
   dependencies: [
     .package(url: "https://github.com/ml-explore/mlx-swift", exact: "0.33.1"),
     .package(url: "https://github.com/ml-explore/mlx-swift-lm", exact: "3.33.0"),
@@ -12,7 +12,7 @@ let package = Package(
   ],
   targets: [
     .executableTarget(
-      name: "MoruCode",
+      name: "Gyeol",
       dependencies: [
         .product(name: "MLX", package: "mlx-swift"),
         .product(name: "MLXLLM", package: "mlx-swift-lm"),

@@ -1,13 +1,15 @@
 import Foundation
 import MLX
 
-/// The original eight-block Moru character-to-word model. It never calls tools.
+/// Optional eight-block character-to-word model. It never calls tools.
 final class Tiny {
   private let chars: [String: Int]
   private let words: [String]
   private let weights: [String: MLXArray]
 
-  init(directory: URL) throws {
+  private let prefix: String?
+  init(directory: URL, prefix: String?) throws {
+    self.prefix = prefix
     let data = try Data(contentsOf: directory.appendingPathComponent("vocab.json"))
     guard let vocab = try JSONSerialization.jsonObject(with: data) as? [Any],
       vocab.count == 2, let chars = vocab[0] as? [String: Int],
@@ -18,7 +20,7 @@ final class Tiny {
     }
     self.chars = chars
     self.words = words
-    let weights = try loadArrays(url: directory.appendingPathComponent("moru.safetensors"))
+    let weights = try loadArrays(url: directory.appendingPathComponent("model.safetensors"))
     var shapes = [
       "token.weight": [chars.count + words.count + 3, 320],
       "position.weight": [64, 320], "norm.weight": [320], "norm.bias": [320],
@@ -46,9 +48,9 @@ final class Tiny {
 
   private static func invalid(_ name: String) -> NSError {
     NSError(
-      domain: "MoruCode.Tiny", code: 1,
+      domain: "Gyeol.Tiny", code: 1,
       userInfo: [
-        NSLocalizedDescriptionKey: "모루 모델의 자료가 올바르지 않습니다. \(name)"
+        NSLocalizedDescriptionKey: "소형 모델의 자료가 올바르지 않습니다. \(name)"
       ])
   }
 
@@ -89,7 +91,7 @@ final class Tiny {
   func answer(_ prompt: String) throws -> String {
     var clean = prompt.precomposedStringWithCanonicalMapping.lowercased()
       .replacingOccurrences(of: "[^가-힣a-z0-9]", with: "", options: .regularExpression)
-    if clean.hasPrefix("모루야") { clean.removeFirst(3) }
+    if let prefix, clean.hasPrefix(prefix) { clean.removeFirst(prefix.count) }
     var ids = clean.suffix(36).map { Int32(chars[String($0)] ?? 1) }
     ids.append(2)
     var output: [String] = []

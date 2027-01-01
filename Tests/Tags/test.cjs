@@ -1,0 +1,6 @@
+const assert=require('node:assert/strict')
+const {uniqueTags}=require('./tags.cjs')
+assert.deepEqual(uniqueTags(['  서울 ', '#서울',' #제주  ','   ','#','Seoul','seoul']), ['서울','제주','Seoul'])
+assert.deepEqual(uniqueTags(['#A','a','B','#b','  #c']), ['A','B','c'])
+assert.deepEqual(uniqueTags([]), [])
+console.log("태그 검사 3개 통과")

@@ -176,7 +176,7 @@ final class Session {
     guard try safe(path) == url else { throw ToolFailure("파일 경로가 변경되었습니다.") }
     let folder = url.deletingLastPathComponent()
     try fm.createDirectory(at: folder, withIntermediateDirectories: true)
-    let temp = folder.appendingPathComponent(".moru-" + UUID().uuidString)
+    let temp = folder.appendingPathComponent(".gyeol-" + UUID().uuidString)
     try Data(content.utf8).write(to: temp, options: .withoutOverwriting)
     defer { try? fm.removeItem(at: temp) }
     let mode =

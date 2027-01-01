@@ -1,6 +1,6 @@
 # Third-party notices
 
-이 문서는 [Moru Code의 Swift 소스](Sources/MoruCode/)를 빌드하는 데 쓰는 외부 구성 요소와 별도 모델의 출처를 기록합니다. 소스 배포본에는 실행 파일, 컴파일된 Metal 라이브러리, SwiftPM의 `.build/` 폴더, 모델 가중치와 토크나이저 파일을 포함하지 않습니다. 각 저작권과 라이선스는 해당 구성 요소에 적용됩니다.
+이 문서는 [Gyeol의 Swift 소스](Sources/Gyeol/)를 빌드하는 데 쓰는 외부 구성 요소와 별도 모델의 출처를 기록합니다. 소스 배포본에는 실행 파일, 컴파일된 Metal 라이브러리, SwiftPM의 `.build/` 폴더, 모델 가중치와 토크나이저 파일을 포함하지 않습니다. 각 저작권과 라이선스는 해당 구성 요소에 적용됩니다.
 
 ## Swift 패키지
 
@@ -23,7 +23,7 @@
 
 ## 연동 코드와 GPU 라이브러리
 
-[Engine.swift](Sources/MoruCode/Engine.swift)의 `Loader`와 `Bridge`는 MLX Swift LM의 [TokenizerLoader](https://github.com/ml-explore/mlx-swift-lm/blob/ca661dc6885f8603e911746838b60d312439a368/Libraries/MLXLMCommon/TokenizerLoader.swift)와 [Tokenizer](https://github.com/ml-explore/mlx-swift-lm/blob/ca661dc6885f8603e911746838b60d312439a368/Libraries/MLXLMCommon/Tokenizer.swift) 공개 인터페이스를 따릅니다. [공식 어댑터 구현](https://github.com/ml-explore/mlx-swift-lm/blob/ca661dc6885f8603e911746838b60d312439a368/Libraries/MLXHuggingFaceMacros/HuggingFaceIntegrationMacros.swift)을 참고해 Swift Transformers의 로컬 토크나이저를 연결합니다. MLX Swift LM의 MIT 고지는 아래에 보존합니다.
+[Engine.swift](Sources/Gyeol/Engine.swift)의 `Loader`와 `Bridge`는 MLX Swift LM의 [TokenizerLoader](https://github.com/ml-explore/mlx-swift-lm/blob/ca661dc6885f8603e911746838b60d312439a368/Libraries/MLXLMCommon/TokenizerLoader.swift)와 [Tokenizer](https://github.com/ml-explore/mlx-swift-lm/blob/ca661dc6885f8603e911746838b60d312439a368/Libraries/MLXLMCommon/Tokenizer.swift) 공개 인터페이스를 따릅니다. [공식 어댑터 구현](https://github.com/ml-explore/mlx-swift-lm/blob/ca661dc6885f8603e911746838b60d312439a368/Libraries/MLXHuggingFaceMacros/HuggingFaceIntegrationMacros.swift)을 참고해 Swift Transformers의 로컬 토크나이저를 연결합니다. MLX Swift LM의 MIT 고지는 아래에 보존합니다.
 
 [build-metal.sh](build-metal.sh)는 MLX Swift 패키지의 [Metal 소스](https://github.com/ml-explore/mlx-swift/tree/4838dd67987ffb10bfa75005cdf5f8766171d3e8/Source/Cmlx/mlx-generated/metal)를 로컬에서 컴파일합니다. MLX Swift가 참조하는 구성 요소는 [MLX](https://github.com/ml-explore/mlx/blob/cfc675e9e59cb6ee29a647cf8fe87ef844eff879/LICENSE), [MLX C](https://github.com/ml-explore/mlx-c/blob/663004b70284a9b0dae055bd7e6391224446d7d9/LICENSE), [metal-cpp](https://github.com/ml-explore/mlx-swift/blob/4838dd67987ffb10bfa75005cdf5f8766171d3e8/Source/Cmlx/metal-cpp/LICENSE.txt), [{fmt}](https://github.com/ml-explore/mlx-swift/blob/4838dd67987ffb10bfa75005cdf5f8766171d3e8/Source/Cmlx/fmt/LICENSE), [JSON for Modern C++](https://github.com/ml-explore/mlx-swift/blob/4838dd67987ffb10bfa75005cdf5f8766171d3e8/Source/Cmlx/json/LICENSE.MIT)입니다.
 

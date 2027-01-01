@@ -28,7 +28,7 @@ enum Computer {
     var response: CFOptionFlags = 0
     let result = CFUserNotificationDisplayAlert(
       90, CFOptionFlags(kCFUserNotificationCautionAlertLevel), nil, nil, nil,
-      "모루 코드가 Mac을 조작해도 될까요?" as CFString, action as CFString,
+      "결이 Mac을 조작해도 될까요?" as CFString, action as CFString,
       "취소" as CFString, "이번만 허용" as CFString, nil, &response)
     guard result == 0, response == kCFUserNotificationAlternateResponse else {
       throw Failure("사용자가 조작을 거절했습니다.")
@@ -172,7 +172,7 @@ enum Computer {
     if name == "computer_open" { return try openApp(args["app"] ?? "") }
     if name == "computer_screenshot" { return try screenshot() }
     guard AXIsProcessTrusted() else {
-      throw Failure("시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 실행한 터미널 또는 모루 코드의 권한을 허용해 주세요.")
+      throw Failure("시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용에서 실행한 터미널 또는 결의 권한을 허용해 주세요.")
     }
     guard let app = NSWorkspace.shared.frontmostApplication else {
       throw Failure("현재 앱을 확인할 수 없습니다.")

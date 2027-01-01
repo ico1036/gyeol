@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 private let help = """
-  모루 코드 0.2  ·  프로젝트 폴더에서 moru-code [옵션] [한국어 요청]
+  결 0.3  ·  프로젝트 폴더에서 gyeol [옵션] [한국어 요청]
     --models                 설치된 모델 목록
     --model 이름|폴더         기본 Qwen3.5-9B-4bit, apple은 대화 전용
     --test 'node test.cjs'   자동 실행할 검사 명령 하나
@@ -175,7 +175,7 @@ final class Workspace {
     var answer = ""
     switch engine {
     case .tiny:
-      if options.team || options.computer { throw Failure("모루 소형 모델은 대화 전용입니다.") }
+      if options.team || options.computer { throw Failure("소형 모델은 대화 전용입니다.") }
       answer = try await engine.answer(q, instruction: "", tools: tools(true))
     case .apple:
       if options.team || options.computer { throw Failure("에이전트 도구는 MLX 모델에서 지원합니다.") }
@@ -256,7 +256,7 @@ final class Workspace {
   }
 }
 
-@main enum Moru {
+@main enum Gyeol {
   static func main() async {
     do {
       setbuf(stdout, nil)
@@ -276,7 +276,7 @@ final class Workspace {
       }
       let opt = try Options(args)
       let work = try Workspace(root: root, options: opt)
-      print("모루 코드 0.2  ·  Swift  ·  외부 연결 차단  · ", opt.model)
+      print("결 0.3  ·  Swift  ·  외부 연결 차단  · ", opt.model)
       print("작업 폴더 ›", FileManager.default.currentDirectoryPath)
       if opt.computer { print("Mac 조작은 매번 확인합니다. 다른 앱은 자체 네트워크와 파일 권한을 사용합니다.") }
       if !opt.test.isEmpty { print("검사 ›", opt.test.joined(separator: " ")) }

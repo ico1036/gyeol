@@ -42,11 +42,6 @@ enum Engine {
   case mlx(ModelContainer)
   case tiny(Tiny)
   case apple
-  static func tinyFolder(_ root: URL) -> URL {
-    let sub = root.appendingPathComponent("models/moru")
-    return FileManager.default.fileExists(
-      atPath: sub.appendingPathComponent("moru.safetensors").path) ? sub : root
-  }
   static func models(_ root: URL) -> [String] {
     let fm = FileManager.default
     let dirs =
@@ -58,15 +53,9 @@ enum Engine {
           == true
     }.map(\.lastPathComponent).sorted()
     if #available(macOS 26, *), SystemLanguageModel.default.isAvailable { result.append("apple") }
-    if fm.fileExists(atPath: tinyFolder(root).appendingPathComponent("moru.safetensors").path)
-      && !result.contains("moru")
-    {
-      result.append("moru")
-    }
     return result
   }
   static func load(_ name: String, root: URL) async throws -> Engine {
-    if name == "moru" { return .tiny(try Tiny(directory: tinyFolder(root))) }
     if name == "apple" {
       guard #available(macOS 26, *), SystemLanguageModel.default.isAvailable else {
         throw Failure("Apple 내장 모델을 사용할 수 없습니다.")
@@ -79,6 +68,12 @@ enum Engine {
       : root.appendingPathComponent("models").appendingPathComponent(name)
     guard FileManager.default.fileExists(atPath: dir.appendingPathComponent("config.json").path)
     else { throw Failure("로컬 모델을 찾지 못했습니다. --models로 확인하세요.") }
+    let config = try Data(contentsOf: dir.appendingPathComponent("config.json"))
+    if let metadata = try JSONSerialization.jsonObject(with: config) as? [String: Any],
+      metadata["model_type"] as? String == "char_word_transformer_v1"
+    {
+      return .tiny(try Tiny(directory: dir, prefix: metadata["ignore_prefix"] as? String))
+    }
     return .mlx(try await LLMModelFactory.shared.loadContainer(from: dir, using: Loader()))
   }
 

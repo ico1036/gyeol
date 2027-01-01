@@ -18,7 +18,7 @@ enum Launcher {
     """#
 
   private static func error(_ message: String) -> NSError {
-    NSError(domain: "MoruCode.Launcher", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
+    NSError(domain: "Gyeol.Launcher", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
   }
 
   static func enter() throws -> URL {
@@ -26,7 +26,7 @@ enum Launcher {
     _ = _NSGetExecutablePath(nil, &size)
     var path = [CChar](repeating: 0, count: Int(size))
     guard _NSGetExecutablePath(&path, &size) == 0 else {
-      throw error("모루 코드의 실행 경로를 찾을 수 없습니다.")
+      throw error("결의 실행 경로를 찾을 수 없습니다.")
     }
     let executable = URL(fileURLWithPath: String(cString: path)).resolvingSymlinksInPath()
     let root = executable.deletingLastPathComponent().deletingLastPathComponent()
@@ -48,9 +48,9 @@ enum Launcher {
     {
       throw error("수정할 프로젝트 폴더에서 실행해 주세요. 설치 폴더와 그 상위 폴더는 제외합니다.")
     }
-    if let marker = ProcessInfo.processInfo.environment["MORU_SANDBOX_MARKER"] {
+    if let marker = ProcessInfo.processInfo.environment["GYEOL_SANDBOX_MARKER"] {
       // The marker only selects the child branch. Require both restrictions to be in force.
-      unsetenv("MORU_SANDBOX_MARKER")
+      unsetenv("GYEOL_SANDBOX_MARKER")
       guard deniedWrite(marker), deniedNetwork() else {
         throw error("네트워크 또는 파일 쓰기 제한을 확인할 수 없어 실행을 중단했습니다.")
       }
@@ -86,7 +86,7 @@ enum Launcher {
 
   private static func runIsolated(executable: URL, project: URL?) throws -> Int32 {
     let fm = FileManager.default
-    let dir = URL(fileURLWithPath: "/private/tmp/moru-code-\(UUID().uuidString)", isDirectory: true)
+    let dir = URL(fileURLWithPath: "/private/tmp/gyeol-\(UUID().uuidString)", isDirectory: true)
     try fm.createDirectory(
       at: dir, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
     defer { try? fm.removeItem(at: dir) }
@@ -100,7 +100,7 @@ enum Launcher {
     env["HOME"] = scratch.path
     env["CFFIXED_USER_HOME"] = scratch.path
     env["TMPDIR"] = scratch.path
-    env["MORU_SANDBOX_MARKER"] = marker.path
+    env["GYEOL_SANDBOX_MARKER"] = marker.path
     env["HF_HUB_OFFLINE"] = "1"
     env["HF_HUB_DISABLE_TELEMETRY"] = "1"
     let writable = project ?? scratch

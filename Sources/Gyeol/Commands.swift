@@ -3,7 +3,7 @@ import Foundation
 
 enum Commands {
   private static func error(_ message: String) -> NSError {
-    NSError(domain: "MoruCode.Commands", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
+    NSError(domain: "Gyeol.Commands", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
   }
 
   static func call(_ name: String, _ args: [String: String]) throws -> String {

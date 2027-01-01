@@ -11,7 +11,7 @@ rattle/
 .swiftpm/
 bin/
 
-.moru-code/
+.gyeol/
 *.safetensors
 *.sqlite3*
 .DS_Store

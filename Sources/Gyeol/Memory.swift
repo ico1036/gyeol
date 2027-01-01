@@ -10,7 +10,7 @@ final class ConversationStore {
 
   private static func problem(_ detail: String) -> NSError {
     NSError(
-      domain: "MoruCode.History", code: 1,
+      domain: "Gyeol.History", code: 1,
       userInfo: [NSLocalizedDescriptionKey: "대화 기록을 처리할 수 없습니다. " + detail])
   }
 
@@ -26,7 +26,7 @@ final class ConversationStore {
   init(model: String, thread: String = "기본") throws {
     self.model = model
     self.thread = try Self.threadName(thread)
-    let directory = ".moru-code"
+    let directory = ".gyeol"
     let file = "history.sqlite3"
     let unsafePath = Self.problem("기록 폴더와 파일의 권한 및 심볼릭 링크 여부를 확인하세요.")
     guard mkdir(directory, 0o700) == 0 || errno == EEXIST else { throw unsafePath }
