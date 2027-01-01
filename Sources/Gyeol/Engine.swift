@@ -55,8 +55,9 @@ enum Engine {
     if #available(macOS 26, *), SystemLanguageModel.default.isAvailable { result.append("apple") }
     return result
   }
-  static func load(_ name: String, root: URL) async throws -> Engine {
+  static func load(_ name: String, root: URL, adapter: String?) async throws -> Engine {
     if name == "apple" {
+      guard adapter == nil else { throw Failure("Apple 모델은 MLX 어댑터를 지원하지 않습니다.") }
       guard #available(macOS 26, *), SystemLanguageModel.default.isAvailable else {
         throw Failure("Apple 내장 모델을 사용할 수 없습니다.")
       }
@@ -72,9 +73,18 @@ enum Engine {
     if let metadata = try JSONSerialization.jsonObject(with: config) as? [String: Any],
       metadata["model_type"] as? String == "char_word_transformer_v1"
     {
+      guard adapter == nil else { throw Failure("소형 모델은 MLX 어댑터를 지원하지 않습니다.") }
       return .tiny(try Tiny(directory: dir, prefix: metadata["ignore_prefix"] as? String))
     }
-    return .mlx(try await LLMModelFactory.shared.loadContainer(from: dir, using: Loader()))
+    let container = try await LLMModelFactory.shared.loadContainer(from: dir, using: Loader())
+    if let adapter {
+      let url = URL(fileURLWithPath: adapter, isDirectory: true)
+      try await container.perform { context in
+        try LoRAContainer.from(directory: url).load(into: context.model)
+      }
+      print("어댑터 적용 완료")
+    }
+    return .mlx(container)
   }
 
   func answer(_ prompt: String, instruction: String, tools: Toolbox) async throws -> String {

@@ -17,7 +17,7 @@ final class Toolbox: @unchecked Sendable {
   private var repeats = 0
   private var remaining = 34000
   private let lock = NSLock()
-  init(session: Session, readOnly: Bool, computer: Bool, test: Bool, git: Bool) {
+  init(session: Session, readOnly: Bool, computer: Bool, test: Bool, git: Bool, shell: Bool, inspect: Bool) {
     self.session = session
     self.readOnly = readOnly
     func add(_ name: String, _ description: String, _ fields: [String] = []) {
@@ -44,11 +44,12 @@ final class Toolbox: @unchecked Sendable {
     add("replace_text", "정확히 한 곳의 기존 문자열을 치환", ["path", "old", "new"])
     if test { add("run_tests", "지정한 검사를 실행하고 결과를 읽습니다") }
     add("diagnostics", "Swift, JavaScript, JSON 구문 검사", ["path"])
-    add("run_command", "쉘 명령. 매번 사용자 확인 필요. 검사에는 run_tests 우선", ["command"])
-    if computer {
+    if shell { add("run_command", "쉘 명령. 매번 사용자 확인 필요. 검사에는 run_tests 우선", ["command"]) }
+    if computer || inspect {
       add("computer_status", "Mac 접근성 및 화면 기록 권한")
-      add("computer_open", "설치된 앱 열기", ["app"])
       add("computer_inspect", "앞에 있는 창의 요소와 ID 읽기")
+      guard computer else { return }
+      add("computer_open", "설치된 앱 열기", ["app"])
       add("computer_click", "직전 탐색에서 얻은 ID로 요소 클릭", ["id"])
       add("computer_type", "입력란에 문자열 입력", ["text"])
       add("computer_key", "return tab escape backspace left right up down space", ["key"])

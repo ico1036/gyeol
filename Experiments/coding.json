@@ -1,0 +1,55 @@
+{
+  "model": "Qwen3.5-9B-4bit",
+  "scores": [
+    {
+      "name": "HumanEval_0_has_close_elements",
+      "seconds": 18.33,
+      "result": "pass"
+    },
+    {
+      "name": "HumanEval_10_make_palindrome",
+      "seconds": 21.84,
+      "result": "fail"
+    },
+    {
+      "name": "HumanEval_20_find_closest_elements",
+      "seconds": 19.044,
+      "result": "pass"
+    },
+    {
+      "name": "HumanEval_30_get_positive",
+      "seconds": 15.172,
+      "result": "pass"
+    },
+    {
+      "name": "HumanEval_42_incr_list",
+      "seconds": 24.632,
+      "result": "pass"
+    },
+    {
+      "name": "HumanEval_53_add",
+      "seconds": 14.534,
+      "result": "pass"
+    },
+    {
+      "name": "HumanEval_63_fibfib",
+      "seconds": 22.619,
+      "result": "pass"
+    },
+    {
+      "name": "HumanEval_73_smallest_change",
+      "seconds": 20.092,
+      "result": "pass"
+    },
+    {
+      "name": "HumanEval_83_starts_one_ends",
+      "seconds": 19.673,
+      "result": "fail"
+    },
+    {
+      "name": "HumanEval_93_encode",
+      "seconds": 27.474,
+      "result": "fail"
+    }
+  ]
+}
